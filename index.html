@@ -13,9 +13,16 @@
 <meta property="og:url" content="https://osamasunaallah.github.io/HydraCap/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<!-- 26.11.2026 (Osama: heroes too slow): the bottle still and the 3D modules start downloading with the page -->
+<link rel="preload" href="hero-bottle.webp?v=2" as="image">
+<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="https://unpkg.com/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- 26.11.2026 (Osama: heroes too slow to appear): font stylesheets load in the background so the first paint never waits for them -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
 <script>document.documentElement.classList.add("js")</script>
 <style>
   :root{
@@ -73,7 +80,7 @@
   .pad{padding:clamp(80px,10vw,140px) 0}
   .head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:44px;flex-wrap:wrap}
   .tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--cream-2);color:var(--maroon)}
-  .tag.alt{background:#ffe8e4;color:#c2412f}
+  .tag.alt{background:#ffe8e4;color:#a8371f}
   .list{list-style:none;margin-top:16px;display:grid;gap:10px}
   .list li{display:flex;gap:10px;font-size:15px;color:var(--ink-2)}
   .list li::before{content:"";flex:none;width:18px;height:8px;margin-top:8px;border-radius:8px;background:linear-gradient(90deg,var(--coral) 50%,#ffffff 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
@@ -185,6 +192,27 @@ p{text-wrap:pretty}
 sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 .btn:active{transform:scale(.97);transition-duration:.1s}
 @media (hover:none){.btn:hover{transform:none}}
+/* Apple design pass (26.11.2026, Osama: "apply the apple design skill"). No layout or colour changes:
+   taps answer at once (no double-tap-zoom wait, no grey flash), and the page follows the system settings "Reduce transparency" and "Increase contrast". */
+a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-transparency:reduce){nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--line:rgba(15,23,42,.3)}}
+  /* MotionSites pass (26.11.2026): the silk film sits under the bottle, masked so the copy side stays clean */
+  .hero-silk{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    -webkit-mask-image:radial-gradient(ellipse 62% 70% at 70% 46%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse 62% 70% at 70% 46%,#000 30%,transparent 78%)}
+  .hero-silk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;opacity:0;transition:opacity 1.4s ease;transform:scale(1.04)}
+  .hero-silk video.on{opacity:.62}
+  @media (max-width:900px){.hero-silk{-webkit-mask-image:none;mask-image:none}.hero-silk video{bottom:auto;height:62svh;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 55%,transparent 100%)}}
+  /* Impeccable pass (26.11.2026): browser surfaces carry the palette too */
+  ::selection{background:var(--maroon);color:#fff}
+  html{scrollbar-color:color-mix(in srgb,var(--maroon) 45%,var(--cream-2)) var(--cream)}
+  input,textarea{caret-color:var(--maroon)}
+  /* 26.11.2026 (Osama: heroes too slow to appear): a still of the 3D bottle (its first frame, transparent) holds its place
+     from the first paint; the live 3D fades in over it once it has drawn */
+  .hero-stage::before{content:"";position:absolute;inset:0;z-index:0;background:url(hero-bottle.webp?v=2) center/contain no-repeat;pointer-events:none;transition:opacity .45s ease .15s}
+  .hero-stage.live::before{opacity:0}
+  .hero-stage .three{z-index:1;opacity:0;transition:opacity .45s ease}
+  .hero-stage.live .three{opacity:1}
 </style>
 </head>
 <body>
@@ -199,6 +227,8 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 </nav>
 
 <header id="hero">
+  <!-- 26.11.2026: MotionSites "Blue Silk" loop, self-hosted (580 KB), faded into the page behind the bottle -->
+  <div class="hero-silk" aria-hidden="true"><video muted loop playsinline preload="none" poster="hero-silk.webp?v=1" data-src="hero-silk.mp4?v=1"></video></div>
   <div class="copy">
     <h1>Your pills,<br><em>in the cap.</em></h1>
     <p class="lead">HydraCap builds a flip-top medication compartment straight into the water-bottle cap, so your water and your daily pills always leave the house together, in one compact product.</p>
@@ -220,7 +250,6 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 
 <section class="problem pad">
   <div class="wrap">
-    <div class="eyebrow rv">The problem</div>
     <blockquote class="rv">Pills and water are carried <em>separately</em>, so pills are easy to forget, and the existing fixes are bulky, leak-prone or fit only one bottle.</blockquote>
     <div class="needs">
       <div class="need rv"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M6 9l6-6 6 6"/></svg><h3>Compact &amp; light</h3><p>Users want something that adds almost nothing to the bottle they already carry.</p></div>
@@ -234,7 +263,6 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="eyebrow rv">Two integrations</div>
         <h2 class="rv">One idea, <em>two ways</em> to carry it.</h2>
       </div>
       <p class="lead rv">The pill compartment can live inside the cap itself, or ride on a rope around any bottle. Tap either one: both open.</p>
@@ -259,7 +287,6 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 <section id="story" class="story pad">
   <div class="wrap story-grid">
     <div>
-      <div class="eyebrow rv">How it comes together</div>
       <h2 class="rv">From a bottle to <em>one product.</em></h2>
       <ol id="storySteps">
         <li><button type="button" data-text="Start with an ordinary water bottle: the thing people already carry every day."><b>01</b><span>The bottle</span></button></li>
@@ -277,7 +304,6 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="eyebrow rv">Iterations</div>
         <h2 class="rv">From a round well to a <em>better-packed</em> square.</h2>
       </div>
       <p class="lead rv">Each 3D-printed prototype taught something. The round wells let pills cluster at the curved edges, so the next iteration moved to a rectangular well that lines capsules up and stores more.</p>
@@ -296,14 +322,13 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="eyebrow rv">What’s next</div>
         <h2 class="rv">Toward a <em>production-ready</em> product.</h2>
       </div>
     </div>
     <div class="grid">
-      <div class="card rv"><span class="tag">Learned</span><h3>What the prototypes showed</h3>
+      <div class="card rv"><h3>What the prototypes showed</h3>
         <ul class="list"><li>Capacity matched the analytical model: 3–5 capsules</li><li>Early hinge misalignment was found and fixed</li><li>Cord holes cost internal space, so they were moved</li><li>Waterproof sealing was outside this stage’s scope</li></ul></div>
-      <div class="card rv"><span class="tag">Next</span><h3>Future improvements</h3>
+      <div class="card rv"><h3>Future improvements</h3>
         <ul class="list"><li>Dividers to separate different medications or doses</li><li>TPU or food-grade silicone for durability</li><li>A living or reinforced hinge for many open cycles</li><li>Water, impact and heat testing, then larger user tests</li></ul></div>
     </div>
   </div>
@@ -320,10 +345,31 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
 </script>
+<script>
+/* 26.11.2026: swap the bottle still for the live 3D once the canvas has drawn two frames */
+(function(){var st=document.querySelector('.hero-stage'),h=document.getElementById('hero3d');if(!st||!h)return;
+  function live(){requestAnimationFrame(function(){requestAnimationFrame(function(){st.classList.add('live')})})}
+  if(h.querySelector('canvas'))return live();
+  new MutationObserver(function(m,o){if(h.querySelector('canvas')){o.disconnect();live()}}).observe(h,{childList:true,subtree:true});
+  setTimeout(function(){if(h.querySelector('canvas'))st.classList.add('live')},8000);
+})();
+</script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
 <script type="module" src="app.js"></script>
+<script>
+/* MotionSites pass (26.11.2026): the silk film loads after the page and the 3D bottle, plays only while the hero is on screen,
+   and stays a still frame for reduced motion */
+(function(){var v=document.querySelector('.hero-silk video');if(!v)return;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,vis=true;
+  function go(){if(!v.src)v.src=v.dataset.src;if(still){v.addEventListener('loadeddata',function(){v.classList.add('on')},{once:true});v.load();return}
+    v.addEventListener('playing',function(){v.classList.add('on')},{once:true});if(vis&&!document.hidden)v.play().catch(function(){})}
+  addEventListener('load',function(){setTimeout(go,700)});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(!v.src||still)return;vis&&!document.hidden?v.play().catch(function(){}):v.pause()}).observe(v.parentNode);
+  document.addEventListener('visibilitychange',function(){if(!v.src||still)return;document.hidden||!vis?v.pause():v.play().catch(function(){})});
+})();
+</script>
 </body>
 </html>
